@@ -1,0 +1,35 @@
+<body onload="updateWallet()">
+<div class="container">
+<h3>🎲 Dice</h3>
+<div id="wallet" class="wallet"></div>
+
+<input id="bet" placeholder="Bet">
+<button onclick="play()">Roll</button>
+
+<h2 id="res">-</h2>
+<a href="index.html">Back</a>
+</div>
+
+<script src="js/common.js"></script>
+<script>
+function play(){
+ let b=parseInt(bet.value);
+ if(!validBet(b)) return;
+
+ res.classList.add("roll");
+
+ setTimeout(()=>{
+  let r=Math.floor(Math.random()*6)+1;
+  let c=getCoins();
+
+  if(r>=4){c+=b;res.innerText="Win "+r}
+  else{c-=b;res.innerText="Lose "+r}
+
+  setCoins(c);
+  updateWallet();
+  saveScore();
+  res.classList.remove("roll");
+ },400);
+}
+</script>
+</body>

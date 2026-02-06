@@ -1,0 +1,58 @@
+<body onload="updateWallet()">
+<div class="container">
+<h3>✈️ Aviator</h3>
+<div id="wallet" class="wallet"></div>
+
+<input id="bet">
+<button onclick="start()">Start</button>
+<button onclick="cash()">Cashout</button>
+
+<h2 id="plane">✈️</h2>
+<h2 id="multi">1.00x</h2>
+<h3 id="res"></h3>
+
+<a href="index.html">Back</a>
+</div>
+
+<script src="js/common.js"></script>
+<script>
+let m=1, intv, betAmt=0, crashed=false;
+
+function start(){
+ betAmt=parseInt(bet.value);
+ if(!validBet(betAmt)) return;
+
+ setCoins(getCoins()-betAmt);
+ updateWallet();
+
+ crashed=false;
+ m=1;
+ plane.classList.add("fly");
+
+ intv=setInterval(()=>{
+  m+=0.05;
+  multi.innerText=m.toFixed(2)+"x";
+
+  if(Math.random()<0.03){
+   crashed=true;
+   clearInterval(intv);
+   plane.classList.remove("fly");
+   res.innerText="Crashed";
+  }
+ },100);
+}
+
+function cash(){
+ if(crashed) return;
+
+ clearInterval(intv);
+ plane.classList.remove("fly");
+
+ let win=Math.floor(betAmt*m);
+ setCoins(getCoins()+win);
+ updateWallet();
+ res.innerText="Win "+win;
+ saveScore();
+}
+</script>
+</body>

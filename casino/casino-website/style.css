@@ -1,0 +1,76 @@
+body{
+    font-family: Arial;
+    margin:0;
+    text-align:center;
+    background: radial-gradient(circle at top,#1a1a1a,#000);
+    color:white;
+    animation: fadeIn .5s ease;
+}
+
+@keyframes fadeIn{
+    from{opacity:0;transform:translateY(10px)}
+    to{opacity:1}
+}
+
+.container{
+    max-width:400px;
+    margin:40px auto;
+    padding:20px;
+    background:#111;
+    border-radius:15px;
+    box-shadow:0 0 20px gold;
+    animation: glow 2s infinite alternate;
+}
+
+@keyframes glow{
+    from{box-shadow:0 0 10px gold}
+    to{box-shadow:0 0 25px orange}
+}
+
+button{
+    padding:8px 15px;
+    border:none;
+    border-radius:6px;
+    background:linear-gradient(45deg,gold,orange);
+    cursor:pointer;
+    font-weight:bold;
+}
+
+button:hover{
+    transform:scale(1.1);
+}
+
+input{
+    padding:7px;
+    margin:5px;
+    width:80%;
+    border-radius:6px;
+    border:none;
+    text-align:center;
+}
+
+a{
+    color:gold;
+    text-decoration:none;
+    display:block;
+    margin:8px;
+}
+
+.wallet{
+    color:#00ff99;
+    font-size:18px;
+    margin:10px;
+}
+
+/* animations */
+.roll{animation:roll .5s linear}
+@keyframes roll{to{transform:rotate(360deg)}}
+
+.spin{animation:spin .5s}
+@keyframes spin{from{scale:.7} to{scale:1}}
+
+.flip{animation:flip .4s}
+@keyframes flip{to{transform:rotateY(360deg)}}
+
+.fly{animation:fly .1s infinite alternate}
+@keyframes fly{from{transform:translateX(-5px)} to{transform:translateX(5px)}}

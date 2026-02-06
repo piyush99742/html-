@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Mini Casino</title>
+
+<style>
+body{
+    font-family: Arial;
+    margin:0;
+    text-align:center;
+    background: radial-gradient(circle,#1a1a1a,#000);
+    color:white;
+}
+
+/* screens */
+.screen{ display:none; padding:20px }
+.active{ display:block }
+
+/* card */
+.card{
+    max-width:400px;
+    margin:40px auto;
+    padding:20px;
+    background:#111;
+    border-radius:15px;
+    box-shadow:0 0 20px gold;
+}
+
+/* buttons */
+button{
+    padding:8px 15px;
+    margin:5px;
+    border:none;
+    border-radius:6px;
+    background:linear-gradient(45deg,gold,orange);
+    font-weight:bold;
+    cursor:pointer;
+}
+
+button:hover{ transform:scale(1.1) }
+
+input{
+    padding:7px;
+    width:80%;
+    margin:6px;
+    border-radius:6px;
+    border:none;
+    text-align:center;
+}
+
+.wallet{
+    color:#00ff99;
+    margin:10px;
+    font-size:18px;
+}
+
+/* animations */
+.roll{animation:roll .5s linear}
+@keyframes roll{to{transform:rotate(360deg)}}
+
+.spin{animation:spin .4s}
+@keyframes spin{from{scale:.6} to{scale:1}}
+
+.flip{animation:flip .4s}
+@keyframes flip{to{transform:rotateY(360deg)}}
+
+.fly{animation:fly .1s infinite alternate}
+@keyframes fly{from{transform:translateX(-6px)} to{transform:translateX(6px)}}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="login" class="screen active">
+  <div class="card">
+    <h2>🎰 Casino Login</h2>
+    <input id="username" placeholder="Enter name">
+    <button onclick="login()">Login</button>
+  </div>
+</div>
+
+<!-- HOME -->
+<div id="home" class="screen">
+  <div class="card">
+    <h2>🎮 Mini Casino</h2>
+    <div class="wallet" id="wallet"></div>
+
+    <button onclick="show('dice')">🎲 Dice</button>
+    <button onclick="show('slot')">🎰 Slot</button>
+    <button onclick="show('coin')">🪙 Coin</button>
+    <button onclick="show('aviator')">✈️ Aviator</button>
+    <button onclick="showBoard()">🏆 Leaderboard</button>
+  </div>
+</div>
+
+<!-- DICE -->
+<div id="dice" class="screen">
+  <div class="card">
+    <h3>🎲 Dice</h3>
+    <div class="wallet" id="wallet2"></div>
+    <input id="diceBet" placeholder="Bet">
+    <button onclick="playDice()">Roll</button>
+    <h2 id="diceRes">-</h2>
+    <button onclick="show('home')">Back</button>
+  </div>
+</div>
+
+<!-- SLOT -->
+<div id="slot" class="screen">
+  <div class="card">
+    <h3>🎰 Slot</h3>
+    <div class="wallet" id="wallet3"></div>
+    <input id="slotBet">
+    <button onclick="playSlot()">Spin</button>
+    <h2 id="slotRes"></h2>
+    <button onclick="show('home')">Back</button>
+  </div>
+</div>
+
+<!-- COIN -->
+<div id="coin" class="screen">
+  <div class="card">
+    <h3>🪙 Coin Flip</h3>
+    <div class="wallet" id="wallet4"></div>
+    <input id="coinBet">
+    <button onclick="playCoin()">Flip</button>
+    <h2 id="coinRes"></h2>
+    <button onclick="show('home')">Back</button>
+  </div>
+</div>
+
+<!-- AVIATOR -->
+<div id="aviator" class="screen">
+  <div class="card">
+    <h3>✈️ Aviator</h3>
+    <div class="wallet" id="wallet5"></div>
+    <input id="aviBet">
+    <button onclick="startAvi()">Start</button>
+    <button onclick="cashAvi()">Cashout</button>
+
+    <h2 id="plane">✈️</h2>
+    <h2 id="multi">1.00x</h2>
+    <h3 id="aviRes"></h3>
+
+    <button onclick="show('home')">Back</button>
+  </div>
+</div>
+
+<!-- LEADERBOARD -->
+<div id="leader" class="screen">
+  <div class="card">
+    <h3>🏆 Leaderboard</h3>
+    <div id="boardList"></div>
+    <button onclick="show('home')">Back</button>
+  </div>
+</div>
+
+
+<script>
+/* ---------- basic ---------- */
+
+function show(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  updateWallet();
+}
+
+function login(){
+  let n=username.value;
+  if(!n) return alert("Enter name");
+  localStorage.setItem("user",n);
+  show('home');
+}
+
+function coins(){ return parseInt(localStorage.getItem("coins")||1000) }
+function setCoins(v){ localStorage.setItem("coins",v) }
+
+function updateWallet(){
+  document.querySelectorAll(".wallet").forEach(w=>w.innerText="Coins: "+coins());
+}
+
+function valid(b){
+  if(!b||b<=0||b>coins()){ alert("Invalid bet"); return false }
+  return true;
+}
+
+function saveScore(){
+  let board=JSON.parse(localStorage.getItem("board")||"[]");
+  board.push({name:localStorage.getItem("user"),score:coins()});
+  board.sort((a,b)=>b.score-a.score);
+  board=board.slice(0,10);
+  localStorage.setItem("board",JSON.stringify(board));
+}
+
+/* ---------- Dice ---------- */
+
+function playDice(){
+ let b=parseInt(diceBet.value);
+ if(!valid(b)) return;
+
+ diceRes.classList.add("roll");
+
+ setTimeout(()=>{
+  let r=Math.floor(Math.random()*6)+1;
+  let c=coins();
+
+  if(r>=4){c+=b; diceRes.innerText="Win "+r}
+  else{c-=b; diceRes.innerText="Lose "+r}
+
+  setCoins(c); updateWallet(); saveScore();
+  diceRes.classList.remove("roll");
+ },400);
+}
+
+/* ---------- Slot ---------- */
+
+function playSlot(){
+ let b=parseInt(slotBet.value);
+ if(!valid(b)) return;
+
+ slotRes.classList.add("spin");
+
+ setTimeout(()=>{
+  let c=coins();
+  if(Math.random()<0.3){c+=b*3; slotRes.innerText="Jackpot"}
+  else{c-=b; slotRes.innerText="Lose"}
+
+  setCoins(c); updateWallet(); saveScore();
+  slotRes.classList.remove("spin");
+ },400);
+}
+
+/* ---------- Coin ---------- */
+
+function playCoin(){
+ let b=parseInt(coinBet.value);
+ if(!valid(b)) return;
+
+ coinRes.classList.add("flip");
+
+ setTimeout(()=>{
+  let c=coins();
+  if(Math.random()>0.5){c+=b; coinRes.innerText="Win"}
+  else{c-=b; coinRes.innerText="Lose"}
+
+  setCoins(c); updateWallet(); saveScore();
+  coinRes.classList.remove("flip");
+ },400);
+}
+
+/* ---------- Aviator ---------- */
+
+let m=1,intv,betAmt=0,crashed=false;
+
+function startAvi(){
+ betAmt=parseInt(aviBet.value);
+ if(!valid(betAmt)) return;
+
+ setCoins(coins()-betAmt); updateWallet();
+
+ m=1; crashed=false;
+ plane.classList.add("fly");
+
+ intv=setInterval(()=>{
+  m+=0.05;
+  multi.innerText=m.toFixed(2)+"x";
+
+  if(Math.random()<0.03){
+    crashed=true;
+    clearInterval(intv);
+    plane.classList.remove("fly");
+    aviRes.innerText="Crashed";
+  }
+ },100);
+}
+
+function cashAvi(){
+ if(crashed) return;
+ clearInterval(intv);
+ plane.classList.remove("fly");
+
+ let win=Math.floor(betAmt*m);
+ setCoins(coins()+win);
+ aviRes.innerText="Win "+win;
+ updateWallet(); saveScore();
+}
+
+/* ---------- leaderboard ---------- */
+
+function showBoard(){
+ let board=JSON.parse(localStorage.getItem("board")||"[]");
+ boardList.innerHTML="";
+ board.forEach((p,i)=>{
+   boardList.innerHTML+=`<p>${i+1}. ${p.name} - ${p.score}</p>`;
+ });
+ show('leader');
+}
+
+updateWallet();
+</script>
+
+</body>
+</html>

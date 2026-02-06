@@ -1,0 +1,33 @@
+<body onload="updateWallet()">
+<div class="container">
+<h3>🎰 Slot</h3>
+<div id="wallet" class="wallet"></div>
+
+<input id="bet">
+<button onclick="spin()">Spin</button>
+<h2 id="res"></h2>
+<a href="index.html">Back</a>
+</div>
+
+<script src="js/common.js"></script>
+<script>
+function spin(){
+ let b=parseInt(bet.value);
+ if(!validBet(b)) return;
+
+ res.classList.add("spin");
+
+ setTimeout(()=>{
+  let c=getCoins();
+
+  if(Math.random()<0.3){c+=b*3;res.innerText="Jackpot"}
+  else{c-=b;res.innerText="Lose"}
+
+  setCoins(c);
+  updateWallet();
+  saveScore();
+  res.classList.remove("spin");
+ },400);
+}
+</script>
+</body>

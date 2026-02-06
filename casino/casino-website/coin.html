@@ -1,0 +1,33 @@
+<body onload="updateWallet()">
+<div class="container">
+<h3>🪙 Coin Flip</h3>
+<div id="wallet" class="wallet"></div>
+
+<input id="bet">
+<button onclick="flip()">Flip</button>
+<h2 id="res"></h2>
+<a href="index.html">Back</a>
+</div>
+
+<script src="js/common.js"></script>
+<script>
+function flip(){
+ let b=parseInt(bet.value);
+ if(!validBet(b)) return;
+
+ res.classList.add("flip");
+
+ setTimeout(()=>{
+  let c=getCoins();
+
+  if(Math.random()>0.5){c+=b;res.innerText="Win"}
+  else{c-=b;res.innerText="Lose"}
+
+  setCoins(c);
+  updateWallet();
+  saveScore();
+  res.classList.remove("flip");
+ },400);
+}
+</script>
+</body>

@@ -1,0 +1,15 @@
+<body>
+<div class="container">
+<h3>🏆 Leaderboard</h3>
+<div id="list"></div>
+<a href="index.html">Back</a>
+</div>
+
+<script>
+let board=JSON.parse(localStorage.getItem("board")||"[]");
+
+board.forEach((p,i)=>{
+ list.innerHTML+=`<p>${i+1}. ${p.name} - ${p.score}</p>`;
+});
+</script>
+</body>

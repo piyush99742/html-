@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Login</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+<div class="container">
+<h2>🎰 Casino Login</h2>
+
+<input id="name" placeholder="Enter Name">
+<button onclick="login()">Login</button>
+</div>
+
+<script>
+function login(){
+ let n=name.value;
+ if(!n) return alert("Enter name");
+ localStorage.setItem("user",n);
+ window.location="index.html";
+}
+</script>
+</body>
+</html>
